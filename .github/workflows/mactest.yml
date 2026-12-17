@@ -6,12 +6,13 @@ on:
   workflow_dispatch:
 
 jobs:
-  probe:
-    runs-on: macos-15
+  probe13:
+    runs-on: macos-13
     steps:
-      - name: Probe toolchain
-        run: |
-          uname -a
-          sw_vers
-          xcodebuild -version
-          echo "MAC RUNNER OK"
+      - name: Probe
+        run: uname -a && xcodebuild -version && echo "MAC13 OK"
+  probe14:
+    runs-on: macos-14
+    steps:
+      - name: Probe
+        run: uname -a && xcodebuild -version && echo "MAC14 OK"
