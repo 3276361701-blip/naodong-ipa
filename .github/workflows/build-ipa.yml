@@ -1,0 +1,60 @@
+name: Build IPA
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Prepare game html
+        run: |
+          set -e
+          mkdir -p Resources/www
+          if [ -f Resources/www/index.html ] && [ -s Resources/www/index.html ]; then
+            echo "using committed index.html"
+          else
+            echo "downloading game html"
+            curl -fsSL --retry 3 --max-time 120 "https://aka.doubaocdn.com/s/ExyPLoINOc" -o Resources/www/index.html
+          fi
+          ls -l Resources/www/index.html
+          grep -c "Operator-9282" Resources/www/index.html
+
+      - name: Compile & package unsigned IPA
+        run: |
+          set -e
+          SDK=$(xcrun --sdk iphoneos --show-sdk-path)
+          echo "SDK=$SDK"
+          mkdir -p build
+          xcrun --sdk iphoneos swiftc -swift-version 5 -sdk "$SDK" -target arm64-apple-ios15.0 -O \
+            Sources/NaodongApp.swift Sources/GameSchemeHandler.swift -o build/Naodong
+          file build/Naodong
+          rm -rf Payload && mkdir -p Payload/Naodong.app
+          cp build/Naodong Payload/Naodong.app/Naodong
+          cp Info.plist Payload/Naodong.app/Info.plist
+          cp -R Resources/www Payload/Naodong.app/www
+          chmod +x Payload/Naodong.app/Naodong
+          zip -qry Naodong.ipa Payload
+          ls -l Naodong.ipa
+          unzip -l Naodong.ipa | head -20
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Naodong-ipa
+          path: Naodong.ipa
+
+      - name: Publish Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ github.run_number }}
+          name: 脑洞组装厂 IPA v${{ github.run_number }}
+          files: Naodong.ipa
