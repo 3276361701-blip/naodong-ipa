@@ -36,9 +36,9 @@ jobs:
           set -e
           mkdir -p Resources/www
           rm -f Resources/www/index.html
-          curl -fsSL --retry 3 --max-time 120 "https://aka.doubaocdn.com/s/s6CQPv9Igg" -o Resources/www/index.html
+          curl -fsSL --retry 3 --max-time 120 "https://aka.doubaocdn.com/s/5nRNcqZOkp" -o Resources/www/index.html
           ls -l Resources/www/index.html
-          grep -c "billstrip" Resources/www/index.html
+          grep -c "fspin" Resources/www/index.html
 
       - name: Cross compile arm64 Mach-O
         run: |
