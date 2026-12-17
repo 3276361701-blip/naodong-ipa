@@ -1,0 +1,17 @@
+name: MacTest
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  probe:
+    runs-on: macos-15
+    steps:
+      - name: Probe toolchain
+        run: |
+          uname -a
+          sw_vers
+          xcodebuild -version
+          echo "MAC RUNNER OK"
