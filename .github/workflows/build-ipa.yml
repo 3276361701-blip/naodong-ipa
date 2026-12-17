@@ -35,11 +35,10 @@ jobs:
         run: |
           set -e
           mkdir -p Resources/www
-          if [ ! -s Resources/www/index.html ]; then
-            curl -fsSL --retry 3 --max-time 120 "https://aka.doubaocdn.com/s/ExyPLoINOc" -o Resources/www/index.html
-          fi
+          rm -f Resources/www/index.html
+          curl -fsSL --retry 3 --max-time 120 "https://aka.doubaocdn.com/s/s6CQPv9Igg" -o Resources/www/index.html
           ls -l Resources/www/index.html
-          grep -c "Operator-9282" Resources/www/index.html
+          grep -c "billstrip" Resources/www/index.html
 
       - name: Cross compile arm64 Mach-O
         run: |
