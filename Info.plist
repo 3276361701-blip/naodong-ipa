@@ -34,11 +34,6 @@
     <true/>
     <key>UIViewControllerBasedStatusBarAppearance</key>
     <false/>
-    <key>UIApplicationSceneManifest</key>
-    <dict>
-        <key>UIApplicationSupportsMultipleScenes</key>
-        <false/>
-    </dict>
     <key>UISupportedInterfaceOrientations</key>
     <array>
         <string>UIInterfaceOrientationPortrait</string>
