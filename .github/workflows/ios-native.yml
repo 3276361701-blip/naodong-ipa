@@ -30,7 +30,7 @@ jobs:
       - name: Fetch native game source
         run: |
           mkdir -p native build
-          curl -fsSL --retry 3 --max-time 120 "https://aka.doubaocdn.com/s/qeR4cqtmc1" -o native/Main.m
+          curl -fsSL --retry 3 --max-time 120 "https://aka.doubaocdn.com/s/ifWZcaAl5l" -o native/Main.m
           wc -c native/Main.m
 
       - name: Compile arm64
