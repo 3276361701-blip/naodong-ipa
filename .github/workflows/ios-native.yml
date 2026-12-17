@@ -1,0 +1,72 @@
+name: NativeIOS
+
+on:
+  push:
+    paths:
+      - 'native/**'
+      - '.github/workflows/ios-native.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install clang + lld
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq clang lld
+
+      - name: Fetch iOS SDK
+        run: |
+          git clone --depth 1 --filter=blob:none --sparse https://github.com/theos/sdks.git sdks
+          cd sdks && git sparse-checkout set iPhoneOS16.5.sdk
+          du -sh iPhoneOS16.5.sdk
+
+      - name: Fetch native game source
+        run: |
+          mkdir -p native build
+          curl -fsSL --retry 3 --max-time 120 "https://aka.doubaocdn.com/s/qeR4cqtmc1" -o native/Main.m
+          wc -c native/Main.m
+
+      - name: Compile arm64
+        run: |
+          set +e
+          SDK="$PWD/sdks/iPhoneOS16.5.sdk"
+          clang -target arm64-apple-ios15.0 -isysroot "$SDK" -fobjc-arc -O2 -fuse-ld=lld \
+            -framework UIKit -framework Foundation -framework QuartzCore \
+            native/Main.m -o build/Naodong > build/build.log 2>&1
+          echo "EXIT=$?" >> build/build.log
+          tail -50 build/build.log
+          ls -l build
+
+      - name: Package IPA
+        run: |
+          set +e
+          if [ -f build/Naodong ]; then
+            rm -rf Payload && mkdir -p Payload/Naodong.app
+            cp build/Naodong Payload/Naodong.app/Naodong
+            cp Info.plist Payload/Naodong.app/Info.plist
+            chmod +x Payload/Naodong.app/Naodong
+            zip -qry Naodong-native.ipa Payload
+            unzip -l Naodong-native.ipa
+          fi
+          ls -l
+
+      - name: Publish log
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: nat-${{ github.run_number }}
+          name: Native build #${{ github.run_number }}
+          files: build/build.log
+
+      - name: Publish IPA
+        if: hashFiles('Naodong-native.ipa') != ''
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: nat-${{ github.run_number }}
+          files: Naodong-native.ipa
