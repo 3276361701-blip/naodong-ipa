@@ -1,0 +1,78 @@
+name: Build IPA
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install clang + lld
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq clang lld
+          clang --version | head -1
+          ld64.lld --version | head -1
+
+      - name: Fetch iOS SDK
+        run: |
+          set -e
+          git clone --depth 1 --filter=blob:none --sparse https://github.com/theos/sdks.git sdks
+          cd sdks
+          git sparse-checkout set iPhoneOS16.5.sdk
+          ls iPhoneOS16.5.sdk | head
+          du -sh iPhoneOS16.5.sdk
+
+      - name: Prepare game html
+        run: |
+          set -e
+          mkdir -p Resources/www
+          if [ ! -s Resources/www/index.html ]; then
+            curl -fsSL --retry 3 --max-time 120 "https://aka.doubaocdn.com/s/ExyPLoINOc" -o Resources/www/index.html
+          fi
+          ls -l Resources/www/index.html
+          grep -c "Operator-9282" Resources/www/index.html
+
+      - name: Cross compile arm64 Mach-O
+        run: |
+          set -e
+          SDK="$PWD/sdks/iPhoneOS16.5.sdk"
+          mkdir -p build
+          clang -target arm64-apple-ios15.0 -isysroot "$SDK" -fobjc-arc -O2 -fuse-ld=lld \
+            -framework UIKit -framework WebKit -framework Foundation \
+            Main.m -o build/Naodong
+          file build/Naodong
+          ls -l build/Naodong
+
+      - name: Package IPA
+        run: |
+          set -e
+          rm -rf Payload && mkdir -p Payload/Naodong.app
+          cp build/Naodong Payload/Naodong.app/Naodong
+          cp Info.plist Payload/Naodong.app/Info.plist
+          cp -R Resources/www Payload/Naodong.app/www
+          chmod +x Payload/Naodong.app/Naodong
+          zip -qry Naodong.ipa Payload
+          ls -l Naodong.ipa
+          unzip -l Naodong.ipa
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Naodong-ipa
+          path: Naodong.ipa
+
+      - name: Publish Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ipa-${{ github.run_number }}
+          name: 脑洞组装厂 IPA #${{ github.run_number }}
+          files: Naodong.ipa
