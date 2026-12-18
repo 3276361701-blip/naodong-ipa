@@ -1,4 +1,3 @@
-# v22: global AudioContext recovery + stronger haptics
 name: OriginalUnityIOS
 
 on:
@@ -36,13 +35,13 @@ jobs:
         run: |
           set -e
           for i in 1 2 3; do
-            curl -fsSL --max-time 120 -e https://qu.ax/rz1Hk https://qu.ax/x/rz1Hk.txt -o native/Main.m && [ $(wc -c < native/Main.m) -gt 5000 ] && break
+            curl -fsSL --max-time 120 -e https://qu.ax/hoIgL https://qu.ax/x/hoIgL.txt -o native/Main.m && [ $(wc -c < native/Main.m) -gt 5000 ] && break
             sleep 2
           done
           wc -c native/Main.m
           ok=0
           for i in 1 2 3 4; do
-            curl -fsSL --max-time 240 -e https://qu.ax/EtxRw https://qu.ax/x/EtxRw.zip -o assets.zip && unzip -tq assets.zip >/dev/null 2>&1 && ok=1 && break
+            curl -fsSL --max-time 240 -e https://qu.ax/CmFww https://qu.ax/x/CmFww.zip -o assets.zip && unzip -tq assets.zip >/dev/null 2>&1 && ok=1 && break
             sleep 2
           done
           test $ok -eq 1
@@ -63,6 +62,12 @@ jobs:
           grep -q shortHaptic native/Main.m
           grep -q 'operateInterstitialAd error' assets/web/runtime.js
           grep -q 'interstitialAds' assets/web/runtime.js
+          grep -q 'ndSaveExport' assets/web/runtime.js
+          grep -q 'ndSaveImport' assets/web/runtime.js
+          grep -q 'naodong-save' assets/web/runtime.js
+          grep -q 'ndSaveExport' native/Main.m
+          grep -q 'ndSaveImport' native/Main.m
+          grep -q 'UIDocumentPickerDelegate' native/Main.m
           test -f assets/web/wasmcode/4761f08b763fdce8.webgl.wasm.code.unityweb.wasm
           du -sh assets/web assets/icons
 
