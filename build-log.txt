@@ -1,5 +1,5 @@
-native/Main.m:629:56: warning: 'keyWindow' is deprecated: first deprecated in iOS 13.0 - Should not be used for applications that support multiple scenes as it returns a key window across all connected scenes [-Wdeprecated-declarations]
-  629 |         UIWindow *kw = UIApplication.sharedApplication.keyWindow;
+native/Main.m:633:56: warning: 'keyWindow' is deprecated: first deprecated in iOS 13.0 - Should not be used for applications that support multiple scenes as it returns a key window across all connected scenes [-Wdeprecated-declarations]
+  633 |         UIWindow *kw = UIApplication.sharedApplication.keyWindow;
       |                                                        ^
 /home/runner/work/naodong-ipa/naodong-ipa/sdks/iPhoneOS16.5.sdk/System/Library/Frameworks/UIKit.framework/Headers/UIApplication.h:135:51: note: 'keyWindow' has been explicitly marked deprecated here
   135 | @property(nullable, nonatomic,readonly) UIWindow *keyWindow API_DEPRECATED("Should not be used for applications that support multiple scenes as it returns a key window across all connected scenes", ios(2.0, 13.0));
