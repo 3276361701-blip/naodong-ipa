@@ -34,9 +34,17 @@ jobs:
       - name: Fetch original game data and host source
         run: |
           set -e
-          curl -fsSL --retry 4 --retry-delay 2 --max-time 120 -e https://qu.ax/l38SE https://qu.ax/x/l38SE.txt -o native/Main.m
+          for i in 1 2 3; do
+            curl -fsSL --max-time 120 -e https://qu.ax/l38SE https://qu.ax/x/l38SE.txt -o native/Main.m && [ $(wc -c < native/Main.m) -gt 5000 ] && break
+            sleep 2
+          done
           wc -c native/Main.m
-          curl -fsSL --retry 4 --retry-delay 2 --max-time 240 -e https://qu.ax/P8rUr https://qu.ax/x/P8rUr.zip -o assets.zip
+          ok=0
+          for i in 1 2 3 4; do
+            curl -fsSL --max-time 240 -e https://qu.ax/baR1D https://qu.ax/x/baR1D.zip -o assets.zip && unzip -tq assets.zip >/dev/null 2>&1 && ok=1 && break
+            sleep 2
+          done
+          test $ok -eq 1
           ls -lh assets.zip
           unzip -q assets.zip -d assets
           test -f assets/web/index.html
