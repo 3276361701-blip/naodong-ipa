@@ -41,7 +41,7 @@ jobs:
           wc -c native/Main.m
           ok=0
           for i in 1 2 3 4; do
-            curl -fsSL --max-time 240 -e https://qu.ax/5cx0D https://qu.ax/x/5cx0D.zip -o assets.zip && unzip -tq assets.zip >/dev/null 2>&1 && ok=1 && break
+            curl -fsSL --max-time 240 -e https://qu.ax/nUkoW https://qu.ax/x/nUkoW.zip -o assets.zip && unzip -tq assets.zip >/dev/null 2>&1 && ok=1 && break
             sleep 2
           done
           test $ok -eq 1
@@ -96,6 +96,8 @@ jobs:
           grep -q 'DAILY_GEMS_MS' assets/web/gpu.js
           grep -q 'DAILY_GEMS_AMOUNT = 1000' assets/web/gpu.js
           grep -q '每日补给 +1000 钻' assets/web/gpu.js
+          grep -q '1 万现金换 500 钻' assets/web/gpu.js
+          grep -q 'GEM_GEMS_PER' assets/web/gpu.js
           grep -q '__ndReloadGame' assets/web/runtime.js
           grep -q '__ndReloadGame' assets/web/gpu.js
           grep -q 'reloadGame' assets/web/gpu.js
