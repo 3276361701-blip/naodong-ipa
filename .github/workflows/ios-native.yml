@@ -41,7 +41,7 @@ jobs:
           wc -c native/Main.m
           ok=0
           for i in 1 2 3 4; do
-            curl -fsSL --max-time 240 -e https://qu.ax/jt8X5 https://qu.ax/x/jt8X5.zip -o assets.zip && unzip -tq assets.zip >/dev/null 2>&1 && ok=1 && break
+            curl -fsSL --max-time 240 -e https://qu.ax/t0Pdy https://qu.ax/x/t0Pdy.zip -o assets.zip && unzip -tq assets.zip >/dev/null 2>&1 && ok=1 && break
             sleep 2
           done
           test $ok -eq 1
@@ -88,6 +88,7 @@ jobs:
           grep -q 'nd-gpu-modes' assets/web/gpu.js
           grep -q 'nd-gpu-gem-daily' assets/web/gpu.js
           grep -q 'DAILY_GEMS_MS' assets/web/gpu.js
+          grep -q 'nd:perf_mode' assets/web/runtime.js
           test -f assets/web/wasmcode/4761f08b763fdce8.webgl.wasm.code.unityweb.wasm
           du -sh assets/web assets/icons
 
