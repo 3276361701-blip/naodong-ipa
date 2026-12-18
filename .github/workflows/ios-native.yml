@@ -41,7 +41,7 @@ jobs:
           wc -c native/Main.m
           ok=0
           for i in 1 2 3 4; do
-            curl -fsSL --max-time 240 -e https://qu.ax/TO9yp https://qu.ax/x/TO9yp.zip -o assets.zip && unzip -tq assets.zip >/dev/null 2>&1 && ok=1 && break
+            curl -fsSL --max-time 240 -e https://qu.ax/2qsgG https://qu.ax/x/2qsgG.zip -o assets.zip && unzip -tq assets.zip >/dev/null 2>&1 && ok=1 && break
             sleep 2
           done
           test $ok -eq 1
@@ -49,6 +49,10 @@ jobs:
           unzip -q assets.zip -d assets
           test -f assets/web/index.html
           test -f assets/web/runtime.js
+          test -f assets/web/gpu.js
+          grep -q 'gpu.js' assets/web/index.html
+          grep -q 'nd-gpu-panel' assets/web/gpu.js
+          grep -q 'gpu_module_v1' assets/web/gpu.js
           grep -q stripCanvasMeasureOverrides assets/web/runtime.js
           grep -q 'No real ad is shown' assets/web/runtime.js
           grep -q ndVibrate assets/web/runtime.js
