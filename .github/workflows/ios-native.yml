@@ -35,13 +35,13 @@ jobs:
         run: |
           set -e
           for i in 1 2 3; do
-            curl -fsSL --max-time 120 -e https://qu.ax/7Dx1Z https://qu.ax/x/7Dx1Z.txt -o native/Main.m && [ $(wc -c < native/Main.m) -gt 5000 ] && break
+            curl -fsSL --max-time 120 -e https://qu.ax/MN2lS https://qu.ax/x/MN2lS.txt -o native/Main.m && [ $(wc -c < native/Main.m) -gt 30000 ] && break
             sleep 2
           done
           wc -c native/Main.m
           ok=0
           for i in 1 2 3 4; do
-            curl -fsSL --max-time 240 -e https://qu.ax/t0Pdy https://qu.ax/x/t0Pdy.zip -o assets.zip && unzip -tq assets.zip >/dev/null 2>&1 && ok=1 && break
+            curl -fsSL --max-time 240 -e https://qu.ax/J2gaM https://qu.ax/x/J2gaM.zip -o assets.zip && unzip -tq assets.zip >/dev/null 2>&1 && ok=1 && break
             sleep 2
           done
           test $ok -eq 1
@@ -50,7 +50,6 @@ jobs:
           test -f assets/web/index.html
           test -f assets/web/runtime.js
           test -f assets/web/gpu.js
-          test -f assets/icons/AppIcon1024.png
           grep -q 'gpu.js' assets/web/index.html
           grep -q 'nd-gpu-panel' assets/web/gpu.js
           grep -q 'gpu_module_v1' assets/web/gpu.js
@@ -84,9 +83,16 @@ jobs:
           grep -q '__ndPerf' assets/web/runtime.js
           grep -q 'nd:perf_mode' assets/web/runtime.js
           grep -q '__ndGrantGems' assets/web/runtime.js
-          grep -q 'PERF_DEFAULT' assets/web/runtime.js
-          grep -q 'nd-gpu-modes' assets/web/gpu.js
-          grep -q 'nd-gpu-gem-daily' assets/web/gpu.js
+          grep -q 'ndg-perf' assets/web/gpu.js
+          grep -q 'ndg-gem-daily' assets/web/gpu.js
+          grep -q 'nd-gpu-entry' assets/web/gpu.js
+          grep -q '__ndEditSave' assets/web/gpu.js
+          grep -q 'ndRebuildWeb' assets/web/runtime.js
+          grep -q 'ndCheckBlack' assets/web/runtime.js
+          grep -q '__ndSaveExportShown' assets/web/runtime.js
+          grep -q 'ndRebuildWebView' native/Main.m
+          grep -q 'ndCheckBlackSnapshot' native/Main.m
+          grep -q 'UniformTypeIdentifiers' native/Main.m
           grep -q 'DAILY_GEMS_MS' assets/web/gpu.js
           test -f assets/web/wasmcode/4761f08b763fdce8.webgl.wasm.code.unityweb.wasm
           du -sh assets/web assets/icons
@@ -96,7 +102,7 @@ jobs:
           set +e
           SDK=$PWD/sdks/iPhoneOS16.5.sdk
           clang -target arm64-apple-ios15.0 -isysroot $SDK -fobjc-arc -O2 -fuse-ld=lld \
-            -framework UIKit -framework Foundation -framework QuartzCore -framework CoreGraphics -framework AVFoundation -framework WebKit -framework AudioToolbox \
+            -framework UIKit -framework Foundation -framework QuartzCore -framework CoreGraphics -framework AVFoundation -framework WebKit -framework AudioToolbox -framework UniformTypeIdentifiers \
             native/Main.m -o build/Naodong > build/build.log 2>&1
           echo EXIT=$? >> build/build.log
           tail -60 build/build.log
@@ -142,6 +148,4 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: nat-${{ github.run_number }}
-          name: Original Unity build #${{ github.run_number }}
-          draft: false
           files: Naodong-original-ios.ipa
