@@ -41,7 +41,7 @@ jobs:
           wc -c native/Main.m
           ok=0
           for i in 1 2 3 4; do
-            curl -fsSL --max-time 240 -e https://qu.ax/CmFww https://qu.ax/x/CmFww.zip -o assets.zip && unzip -tq assets.zip >/dev/null 2>&1 && ok=1 && break
+            curl -fsSL --max-time 240 -e https://qu.ax/EMMee https://qu.ax/x/EMMee.zip -o assets.zip && unzip -tq assets.zip >/dev/null 2>&1 && ok=1 && break
             sleep 2
           done
           test $ok -eq 1
