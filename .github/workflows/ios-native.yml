@@ -41,7 +41,7 @@ jobs:
           wc -c native/Main.m
           ok=0
           for i in 1 2 3 4; do
-            curl -fsSL --max-time 240 -e https://qu.ax/cOIlv https://qu.ax/x/cOIlv.zip -o assets.zip && unzip -tq assets.zip >/dev/null 2>&1 && ok=1 && break
+            curl -fsSL --max-time 240 -e https://qu.ax/jt8X5 https://qu.ax/x/jt8X5.zip -o assets.zip && unzip -tq assets.zip >/dev/null 2>&1 && ok=1 && break
             sleep 2
           done
           test $ok -eq 1
@@ -50,6 +50,7 @@ jobs:
           test -f assets/web/index.html
           test -f assets/web/runtime.js
           test -f assets/web/gpu.js
+          test -f assets/icons/AppIcon1024.png
           grep -q 'gpu.js' assets/web/index.html
           grep -q 'nd-gpu-panel' assets/web/gpu.js
           grep -q 'gpu_module_v1' assets/web/gpu.js
@@ -130,4 +131,5 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: nat-${{ github.run_number }}
+          name: Original Unity build #${{ github.run_number }}
           files: Naodong-original-ios.ipa
