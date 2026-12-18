@@ -1,4 +1,4 @@
-# v21: interstitial ad close fix
+# v22: global AudioContext recovery + stronger haptics
 name: OriginalUnityIOS
 
 on:
@@ -36,13 +36,13 @@ jobs:
         run: |
           set -e
           for i in 1 2 3; do
-            curl -fsSL --max-time 120 -e https://qu.ax/5YK4m https://qu.ax/x/5YK4m.txt -o native/Main.m && [ $(wc -c < native/Main.m) -gt 5000 ] && break
+            curl -fsSL --max-time 120 -e https://qu.ax/rz1Hk https://qu.ax/x/rz1Hk.txt -o native/Main.m && [ $(wc -c < native/Main.m) -gt 5000 ] && break
             sleep 2
           done
           wc -c native/Main.m
           ok=0
           for i in 1 2 3 4; do
-            curl -fsSL --max-time 240 -e https://qu.ax/Q7fQO https://qu.ax/x/Q7fQO.zip -o assets.zip && unzip -tq assets.zip >/dev/null 2>&1 && ok=1 && break
+            curl -fsSL --max-time 240 -e https://qu.ax/EtxRw https://qu.ax/x/EtxRw.zip -o assets.zip && unzip -tq assets.zip >/dev/null 2>&1 && ok=1 && break
             sleep 2
           done
           test $ok -eq 1
@@ -57,6 +57,10 @@ jobs:
           grep -q '__ndResumeAudio' assets/web/runtime.js
           grep -q '__ndForceCleanResize' assets/web/runtime.js
           grep -q 'resumeAllAudio' assets/web/runtime.js
+          grep -q installAudioContextTracker assets/web/runtime.js
+          grep -q ndWakeAudio assets/web/runtime.js
+          grep -q setAllowHapticsAndSystemSoundsDuringRecording native/Main.m
+          grep -q shortHaptic native/Main.m
           grep -q 'operateInterstitialAd error' assets/web/runtime.js
           grep -q 'interstitialAds' assets/web/runtime.js
           test -f assets/web/wasmcode/4761f08b763fdce8.webgl.wasm.code.unityweb.wasm
