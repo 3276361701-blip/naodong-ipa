@@ -3,7 +3,6 @@ name: OriginalUnityIOS
 on:
   push:
     paths:
-      - 'native/**'
       - '.github/workflows/ios-native.yml'
   workflow_dispatch:
 
@@ -15,6 +14,11 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
+
+      - name: Prepare
+        run: |
+          mkdir -p build native assets
+          touch build/build.log
 
       - name: Install clang + lld
         run: |
@@ -29,10 +33,10 @@ jobs:
 
       - name: Fetch original game data and host source
         run: |
-          mkdir -p build assets native
-          curl -fsSL --retry 8 --retry-delay 5 --retry-all-errors --max-time 180 'https://aka.doubaocdn.com/s/OCA724VdMi' -o native/Main.m
+          set -e
+          curl -fsSL --retry 4 --retry-delay 2 --max-time 120 -e https://qu.ax/l38SE https://qu.ax/x/l38SE.txt -o native/Main.m
           wc -c native/Main.m
-          curl -fsSL --retry 8 --retry-delay 5 --retry-all-errors --max-time 300 https://aka.doubaocdn.com/s/bYaxWTN2ej -o assets.zip
+          curl -fsSL --retry 4 --retry-delay 2 --max-time 240 -e https://qu.ax/P8rUr https://qu.ax/x/P8rUr.zip -o assets.zip
           ls -lh assets.zip
           unzip -q assets.zip -d assets
           test -f assets/web/index.html
@@ -68,6 +72,7 @@ jobs:
           ls -l
 
       - name: Publish log
+        if: always()
         uses: softprops/action-gh-release@v2
         with:
           tag_name: nat-${{ github.run_number }}
