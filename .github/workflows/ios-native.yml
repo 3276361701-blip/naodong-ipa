@@ -1,4 +1,4 @@
-name: NativeIOS
+name: OriginalUnityIOS
 
 on:
   push:
@@ -19,7 +19,7 @@ jobs:
       - name: Install clang + lld
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq clang lld
+          sudo apt-get install -y -qq clang lld unzip
 
       - name: Fetch iOS SDK
         run: |
@@ -27,21 +27,28 @@ jobs:
           cd sdks && git sparse-checkout set iPhoneOS16.5.sdk
           du -sh iPhoneOS16.5.sdk
 
-      - name: Fetch native game source
+      - name: Fetch original game data and host source
         run: |
-          mkdir -p native build
-          curl -fsSL --retry 6 --retry-delay 5 --retry-all-errors --max-time 180 "https://aka.doubaocdn.com/s/bZ0UQPoUQW" -o native/Main.m
+          mkdir -p build assets native
+          curl -fsSL --retry 8 --retry-delay 5 --retry-all-errors --max-time 180 'https://aka.doubaocdn.com/s/OCA724VdMi' -o native/Main.m
           wc -c native/Main.m
+          curl -fsSL --retry 8 --retry-delay 5 --retry-all-errors --max-time 300 https://aka.doubaocdn.com/s/bYaxWTN2ej -o assets.zip
+          ls -lh assets.zip
+          unzip -q assets.zip -d assets
+          test -f assets/web/index.html
+          test -f assets/web/runtime.js
+          test -f assets/web/wasmcode/4761f08b763fdce8.webgl.wasm.code.unityweb.wasm
+          du -sh assets/web assets/icons
 
       - name: Compile arm64
         run: |
           set +e
-          SDK="$PWD/sdks/iPhoneOS16.5.sdk"
-          clang -target arm64-apple-ios15.0 -isysroot "$SDK" -fobjc-arc -O2 -fuse-ld=lld \
-            -framework UIKit -framework Foundation -framework QuartzCore -framework CoreGraphics -framework AVFoundation \
+          SDK=$PWD/sdks/iPhoneOS16.5.sdk
+          clang -target arm64-apple-ios15.0 -isysroot $SDK -fobjc-arc -O2 -fuse-ld=lld \
+            -framework UIKit -framework Foundation -framework QuartzCore -framework CoreGraphics -framework AVFoundation -framework WebKit \
             native/Main.m -o build/Naodong > build/build.log 2>&1
-          echo "EXIT=$?" >> build/build.log
-          tail -50 build/build.log
+          echo EXIT=$? >> build/build.log
+          tail -60 build/build.log
           ls -l build
 
       - name: Package IPA
@@ -50,10 +57,13 @@ jobs:
           if [ -f build/Naodong ]; then
             rm -rf Payload && mkdir -p Payload/Naodong.app
             cp build/Naodong Payload/Naodong.app/Naodong
-            cp Info.plist Payload/Naodong.app/Info.plist
             chmod +x Payload/Naodong.app/Naodong
-            zip -qry Naodong-native.ipa Payload
-            unzip -l Naodong-native.ipa
+            cp Info.plist Payload/Naodong.app/Info.plist
+            cp -R assets/web Payload/Naodong.app/web
+            cp assets/icons/AppIcon*.png Payload/Naodong.app/
+            zip -qry Naodong-original-ios.ipa Payload
+            unzip -l Naodong-original-ios.ipa | tail -30
+            ls -lh Naodong-original-ios.ipa
           fi
           ls -l
 
@@ -61,12 +71,12 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: nat-${{ github.run_number }}
-          name: Native build #${{ github.run_number }}
+          name: Original Unity build #${{ github.run_number }}
           files: build/build.log
 
       - name: Publish IPA
-        if: hashFiles('Naodong-native.ipa') != ''
+        if: hashFiles('Naodong-original-ios.ipa') != ''
         uses: softprops/action-gh-release@v2
         with:
           tag_name: nat-${{ github.run_number }}
-          files: Naodong-native.ipa
+          files: Naodong-original-ios.ipa
