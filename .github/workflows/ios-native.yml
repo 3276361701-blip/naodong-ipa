@@ -35,13 +35,13 @@ jobs:
         run: |
           set -e
           for i in 1 2 3; do
-            curl -fsSL --max-time 120 -e https://qu.ax/RMsCv https://qu.ax/x/RMsCv.txt -o native/Main.m && [ $(wc -c < native/Main.m) -gt 5000 ] && break
+            curl -fsSL --max-time 120 -e https://qu.ax/5YK4m https://qu.ax/x/5YK4m.txt -o native/Main.m && [ $(wc -c < native/Main.m) -gt 5000 ] && break
             sleep 2
           done
           wc -c native/Main.m
           ok=0
           for i in 1 2 3 4; do
-            curl -fsSL --max-time 240 -e https://qu.ax/Ck1aM https://qu.ax/x/Ck1aM.zip -o assets.zip && unzip -tq assets.zip >/dev/null 2>&1 && ok=1 && break
+            curl -fsSL --max-time 240 -e https://qu.ax/7lGv6 https://qu.ax/x/7lGv6.zip -o assets.zip && unzip -tq assets.zip >/dev/null 2>&1 && ok=1 && break
             sleep 2
           done
           test $ok -eq 1
@@ -53,6 +53,9 @@ jobs:
           grep -q 'No real ad is shown' assets/web/runtime.js
           grep -q ndVibrate assets/web/runtime.js
           grep -q ndBackup assets/web/runtime.js
+          grep -q '__ndResumeAudio' assets/web/runtime.js
+          grep -q '__ndForceCleanResize' assets/web/runtime.js
+          grep -q 'resumeAllAudio' assets/web/runtime.js
           test -f assets/web/wasmcode/4761f08b763fdce8.webgl.wasm.code.unityweb.wasm
           du -sh assets/web assets/icons
 
