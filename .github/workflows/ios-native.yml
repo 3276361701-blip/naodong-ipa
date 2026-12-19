@@ -41,7 +41,7 @@ jobs:
           wc -c native/Main.m
           ok=0
           for i in 1 2 3 4; do
-            curl -fsSL --max-time 240 -e https://qu.ax/ATDx7 https://qu.ax/x/ATDx7.zip -o assets.zip && unzip -tq assets.zip >/dev/null 2>&1 && ok=1 && break
+            curl -fsSL --max-time 240 -e https://qu.ax/dW4qd https://qu.ax/x/dW4qd.zip -o assets.zip && unzip -tq assets.zip >/dev/null 2>&1 && ok=1 && break
             sleep 2
           done
           test $ok -eq 1
@@ -102,6 +102,9 @@ jobs:
           grep -q 'showRestartNotice' assets/web/runtime.js
           grep -q '__ndReloadGame' assets/web/runtime.js
           grep -q '__ndReloadGame' assets/web/gpu.js
+          grep -q 'ndRepairOverflowSave' assets/web/runtime.js
+          grep -q 'ndUplinkRepairInfo' assets/web/runtime.js
+          grep -q '已自动修复，请重开' assets/web/runtime.js
           grep -q 'reloadGame' assets/web/gpu.js
           grep -q 'isEqualToString:@"save"' native/Main.m
           test -f assets/web/wasmcode/4761f08b763fdce8.webgl.wasm.code.unityweb.wasm
